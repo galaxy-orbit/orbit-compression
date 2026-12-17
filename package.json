@@ -1,0 +1,66 @@
+{
+  "name": "@galaxy-stack/orbit-compression",
+  "version": "0.1.0",
+  "description": "HTTP response compression middleware for Orbit (brotli, gzip, deflate via node:zlib) with Accept-Encoding negotiation",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf ./dist && bun build ./src/index.ts --outdir ./dist --target bun --packages external",
+    "build:types": "bash scripts/build-types.sh",
+    "dev": "bun --watch src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "changeset": "changeset"
+  },
+  "dependencies": {
+    "@galaxy-stack/orbit-common": "^0.2.0"
+  },
+  "peerDependencies": {
+    "@galaxy-stack/orbit-core": ">=0.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@galaxy-stack/orbit-core": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "reflect-metadata": "^0.2.2",
+    "typescript": "^5.0.0",
+    "@changesets/cli": "^2.27.0",
+    "@types/node": "^22.0.0"
+  },
+  "keywords": [
+    "orbit",
+    "bun",
+    "compression",
+    "gzip",
+    "brotli",
+    "middleware"
+  ],
+  "author": "Orbit Team",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/galaxy-orbit/orbit-compression.git"
+  },
+  "homepage": "https://galaxy-orbit-framework.vercel.app",
+  "bugs": {
+    "url": "https://github.com/galaxy-orbit/orbit-compression/issues"
+  }
+}
