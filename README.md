@@ -10,6 +10,10 @@ client's `Accept-Encoding` header, respects a size threshold, skips
 non-compressible responses, and sets `Content-Encoding`, `Content-Length` and
 `Vary: Accept-Encoding`.
 
+Both buffered compression (default) and streaming compression
+(`stream: true`, piping the response body through native zlib transforms)
+are supported.
+
 ## Installation
 
 ```bash
@@ -45,6 +49,37 @@ import { CompressionMiddleware } from '@galaxy-stack/orbit-compression';
 app.use(new CompressionMiddleware({ threshold: 1024 }));
 ```
 
+### Streaming mode
+
+For large or unknown-length responses, opt into streaming compression:
+
+```typescript
+app.use(createCompressionMiddleware({ stream: true }));
+// or
+app.use(new CompressionMiddleware({ stream: true }));
+```
+
+In streaming mode the response body is piped through
+`createGzip()` / `createDeflate()` / `createBrotliCompress()` instead of being
+buffered in memory:
+
+- `Content-Length` is removed from the response because the compressed size is
+  unknown until the stream ends (the server sends a chunked response; brotli
+  output small enough to fit one chunk may get a server-assigned length equal
+  to the compressed byte count).
+- The `threshold` is only applied when the upstream response declares a known
+  `Content-Length`. Unknown-length streams are always compressed. Use the
+  `filter` option for size/path decisions on unknown-length streams.
+- Empty streams/bodies are left untouched (no `Content-Encoding`).
+- Upstream stream errors propagate to the consumer when the response body is
+  read; client cancellation tears down the zlib pipeline and cancels the
+  upstream stream. Neither produces unhandled rejections.
+- A custom `compress` function cannot operate incrementally, so when `compress`
+  is provided the middleware falls back to the buffered path (honouring the
+  custom compressor and restoring `Content-Length`).
+- `filter`, encoding negotiation (including `q=0`), `gzipLevel`,
+  `brotliQuality` and `Vary` merging behave exactly as in buffered mode.
+
 ```bash
 # Verify
 curl -H 'Accept-Encoding: br' -sI http://localhost:3000/json
@@ -61,7 +96,8 @@ curl -H 'Accept-Encoding: br' -sI http://localhost:3000/json
 | `gzipLevel` | `number` | `6` | zlib level (0–9) for gzip and deflate. |
 | `brotliQuality` | `number` | `4` | Brotli quality (0–11). |
 | `filter` | `(request, response) => boolean` | content-type + status + cache-control check | Return `false` to skip compression. |
-| `compress` | `(body, encoding) => Uint8Array \| Promise<Uint8Array>` | zlib | Custom compressor (e.g. tune or test). |
+| `stream` | `boolean` | `false` | Stream the body through native zlib transforms instead of buffering. See [Streaming mode](#streaming-mode). |
+| `compress` | `(body, encoding) => Uint8Array \| Promise<Uint8Array>` | zlib | Custom compressor (e.g. tune or test). When set, uses the buffered path. |
 
 ## What gets compressed
 
@@ -73,6 +109,10 @@ Skipped automatically: responses that already have `Content-Encoding`,
 `Cache-Control: no-transform`, status 204/304, `HEAD` requests, empty bodies,
 non-compressible content types (images/video/octet-stream), and responses
 without `Accept-Encoding`.
+
+In streaming mode: responses without a body, empty streams, and streams whose
+declared `Content-Length` is below `threshold` are skipped. In buffered mode
+the threshold is applied to the buffered body length.
 
 ## API
 
@@ -95,8 +135,14 @@ export type { CompressionEncoding, CompressionOptions }
   slow.
 - Compression happens after the route handler, so it composes with CORS,
   security headers and static file middleware.
-- If you need streaming compression for very large responses, use
-  `CompressionStream` / `Bun.gzipSync` in a custom middleware instead.
+- Streaming mode works with Web `ReadableStream` response bodies, Node
+  `Readable` bodies wrapped with `Readable.toWeb`, and Orbit controller
+  responses (which are buffered into a `Response` before middleware runs).
+- Streaming mode is not a replacement for backpressure-aware pipelines when the
+  upstream is already streaming: the middleware primes the first chunk to detect
+  empty bodies, then pipes through zlib with normal Node stream backpressure.
+- A custom `compress` function always uses the buffered path; there is no
+  partial streaming for custom compressors.
 
 ## License
 
