@@ -1,6 +1,6 @@
 {
   "name": "@galaxy-stack/orbit-compression",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "HTTP response compression middleware for Orbit (brotli, gzip, deflate via node:zlib) with Accept-Encoding negotiation",
   "type": "module",
   "main": "./dist/index.js",
