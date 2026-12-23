@@ -1,6 +1,6 @@
 {
   "name": "@galaxy-stack/orbit-compression",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "HTTP response compression middleware for Orbit (brotli, gzip, deflate via node:zlib) with Accept-Encoding negotiation",
   "type": "module",
   "main": "./dist/index.js",
@@ -20,10 +20,10 @@
     "changeset": "changeset"
   },
   "dependencies": {
-    "@galaxy-stack/orbit-common": "^0.2.1"
+    "@galaxy-stack/orbit-common": "^0.3.0"
   },
   "peerDependencies": {
-    "@galaxy-stack/orbit-core": ">=0.3.0"
+    "@galaxy-stack/orbit-core": ">=0.4.0"
   },
   "peerDependenciesMeta": {
     "@galaxy-stack/orbit-core": {
@@ -35,7 +35,7 @@
     "reflect-metadata": "^0.2.2",
     "typescript": "^5.0.0",
     "@changesets/cli": "^2.27.0",
-    "@galaxy-stack/orbit-core": ">=0.3.0",
+    "@galaxy-stack/orbit-core": ">=0.4.0",
     "@types/node": "^22.0.0"
   },
   "keywords": [
@@ -47,6 +47,9 @@
     "middleware"
   ],
   "author": "Orbit Team",
+  "sideEffects": [
+    "./dist/index.js"
+  ],
   "license": "MIT",
   "publishConfig": {
     "access": "public"
